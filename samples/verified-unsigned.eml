@@ -1,0 +1,16 @@
+From: Northwind Bank <alerts@northwindbank.example>
+To: Customer <customer@example.com>
+Subject: Your November statement is ready
+Date: Tue, 01 Dec 2026 09:00:00 +0000
+Message-ID: <statement-2026-11@northwindbank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+Your November statement is now available in online banking:
+https://www.northwindbank.example/statements
+
+Our help pages are at https://help.northwindbank.example
+
+Northwind Bank (synthetic sample for testing)

@@ -1,0 +1,24 @@
+From: Finance Team <finance@example.com>
+To: Reviewer <reviewer@example.com>
+Subject: Outstanding invoice
+Date: Thu, 01 Jan 2026 09:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mixed-boundary"
+
+--mixed-boundary
+Content-Type: text/plain; charset="utf-8"
+
+Hello,
+
+The attached invoice is overdue. Please wire funds to the new account today.
+
+Finance Team
+--mixed-boundary
+Content-Type: application/pdf; name="invoice.pdf.exe"
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+Content-Transfer-Encoding: base64
+
+TVoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAQAAAAFBFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAA=
+--mixed-boundary--

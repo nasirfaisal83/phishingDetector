@@ -1,0 +1,41 @@
+# Build context allow-list approach: exclude everything that is not needed by the image.
+**/.git
+**/.DS_Store
+AGENTS.md
+START_HERE.txt
+*.pdf
+
+# Secrets and local settings
+.env
+.env.*
+**/*.pem
+**/*.key
+deploy.local.env
+.release-digest
+
+# Not part of the runtime image
+infra/
+scripts/
+docs/
+samples/
+evidence/
+**/*.tfstate*
+**/*.tfvars
+**/.terraform
+
+# Local environments and build outputs (rebuilt inside the image)
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+frontend/dist
+backend/tests
+frontend/src/**/*.test.tsx
+frontend/src/test
+
+# Logs and local data
+**/*.log
+pgdata/
+demo-video/

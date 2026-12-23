@@ -1,0 +1,373 @@
+:root {
+  --ink: #1d2329;
+  --muted: #5b6672;
+  --line: #d9dee3;
+  --surface: #ffffff;
+  --page: #f3f5f7;
+  --accent: #1f5fa8;
+  --low: #1e6b3a;
+  --low-bg: #e6f4ea;
+  --neutral: #3d4a57;
+  --neutral-bg: #eef1f4;
+  --sus: #8a5a00;
+  --sus-bg: #fff4d6;
+  --high: #a1231b;
+  --high-bg: #fde8e6;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+  word-break: break-all;
+}
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.masthead h1 {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+}
+.masthead p {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+.column {
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+.card h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+
+.notice {
+  background: #eef4fb;
+  border-left: 4px solid var(--accent);
+  padding: 8px 12px;
+  margin: 0 0 16px;
+}
+.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.hint,
+.muted,
+.meta {
+  color: var(--muted);
+}
+.meta {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.field-error {
+  color: var(--high);
+  margin: 8px 0 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+button {
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button.secondary {
+  background: #fff;
+  color: var(--accent);
+}
+button.link {
+  border: none;
+  background: none;
+  color: var(--accent);
+  padding: 4px 6px;
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f5b400;
+  outline-offset: 2px;
+}
+
+.progress {
+  margin-top: 14px;
+}
+.progress label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.progress progress {
+  width: 100%;
+}
+
+.badge {
+  display: inline-block;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 12px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.badge-verified_safe {
+  color: var(--low);
+  background: var(--low-bg);
+}
+.badge-low_risk {
+  color: var(--neutral);
+  background: var(--neutral-bg);
+}
+.badge-suspicious {
+  color: var(--sus);
+  background: var(--sus-bg);
+}
+.badge-likely_phishing {
+  color: var(--high);
+  background: var(--high-bg);
+}
+.verdict-line {
+  font-size: 1.25rem;
+  margin: 0 0 6px;
+}
+.result-likely_phishing {
+  border-top: 6px solid var(--high);
+}
+.result-suspicious {
+  border-top: 6px solid var(--sus);
+}
+.result-verified_safe {
+  border-top: 6px solid var(--low);
+}
+.result-low_risk {
+  border-top: 6px solid var(--neutral);
+}
+.trust-evidence,
+.verification-gaps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.trust-evidence {
+  list-style: none;
+  padding-left: 0;
+  color: var(--low);
+}
+.trust-evidence li {
+  margin: 4px 0;
+}
+.sender-check {
+  border-left: 4px solid var(--line);
+  padding: 4px 12px;
+  margin: 12px 0;
+}
+.sender-check p {
+  margin: 4px 0;
+}
+.sender-check.auth-verified {
+  border-left-color: var(--low);
+}
+.sender-check.auth-failed {
+  border-left-color: var(--high);
+}
+.guidance {
+  margin: 0 0 12px;
+}
+
+.save-status {
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin: 0;
+}
+.save-status.saved {
+  background: var(--low-bg);
+  color: var(--low);
+}
+.save-status.unsaved {
+  background: var(--sus-bg);
+  color: #5c3c00;
+  border: 1px solid var(--sus);
+  font-weight: 600;
+}
+
+.findings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.findings > li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.findings p {
+  margin: 0;
+}
+.points {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--high);
+}
+.evidence {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.breakdown {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 0.925rem;
+}
+.breakdown caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.breakdown th,
+.breakdown td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.breakdown tfoot th,
+.breakdown tfoot td {
+  font-weight: 700;
+  border-bottom: none;
+}
+.adjustments {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.coverage {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+}
+.coverage dt {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.coverage dd {
+  margin: 0;
+  color: var(--muted);
+}
+.warning {
+  color: var(--sus);
+  font-weight: 600;
+}
+.warnings {
+  padding-left: 18px;
+}
+.fineprint {
+  margin-top: 18px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.error {
+  border-color: var(--high);
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.history-head h2 {
+  margin: 0;
+}
+.history-items {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.history-items > li {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.history-row time {
+  font-size: 0.875rem;
+  color: var(--muted);
+  min-width: 150px;
+}
+.history-row .badge {
+  font-size: 0.85rem;
+}
+.history-detail {
+  padding: 8px 0 4px 8px;
+}
+.unavailable {
+  background: var(--sus-bg);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+.unavailable p {
+  margin: 0 0 8px;
+}

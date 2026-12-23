@@ -1,0 +1,27 @@
+From: Northwind Bank <alerts@northwindbank.example>
+Reply-To: Help Desk <help@northwind-support.test>
+To: Customer <customer@example.org>
+Subject: Security check required
+Date: Thu, 01 Jan 2026 09:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary"
+
+--alt-boundary
+Content-Type: text/plain; charset="utf-8"
+
+We noticed unusual sign-in activity. Please verify your account within 24 hours
+using the secure link in the HTML version of this message.
+
+--alt-boundary
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>We noticed unusual sign-in activity.</p>
+<p>Please verify your account within 24 hours:
+<a href="https://northwindbank-login.test/verify?session=abc123">www.northwindbank.example</a></p>
+<p><a href="https://northwindbank.example/help">Open help center</a></p>
+<script>alert('never executed')</script>
+<img src="https://tracker.test/pixel.gif">
+</body></html>
+
+--alt-boundary--

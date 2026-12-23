@@ -1,0 +1,92 @@
+# --- Private planning and assignment material: never commit ---
+AGENTS.md
+START_HERE.txt
+assignment.pdf
+*.pdf
+
+# --- AI assistant working files (not part of the submission) ---
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials
+credentials.json
+.aws/
+secrets/
+*.secret
+*.password
+
+# --- Terraform state, plans and local variable files ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+*.tfplan
+*.plan
+tfplan*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Keep the provider lock file: .terraform.lock.hcl is intentionally NOT ignored.
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+dist/
+*.tsbuildinfo
+.vite/
+
+# --- Local data, logs and real messages ---
+*.log
+logs/
+pgdata/
+*.sqlite
+*.db
+real-emails/
+private/
+evidence/raw/
+
+# --- Deployment settings that may hold account identifiers ---
+deploy.local.env
+.release-digest
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# --- Demo video (separate Remotion project, ~48 MB of audio/footage): not part of the submission.
+# Share the rendered out/demo.mp4 separately (for example as a GitHub release asset or video link).
+demo-video/

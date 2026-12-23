@@ -1,0 +1,6 @@
+From: Security Awareness <security@example.org>
+Subject: Monthly phishing awareness tip
+
+This is a training message. Real attackers often write things like "act now"
+or "confirm your password" to rush you. Never do either from an email link.
+Report suspicious messages to the security team.

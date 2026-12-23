@@ -1,0 +1,16 @@
+{
+  "_comment": "Expected offline results (REPUTATION_MODE=off, SENDER_AUTH=off, no test keys, default trusted domains). Verified by backend/tests/test_samples.py.",
+  "neutral.txt": {"score": 0, "verdict": "low_risk", "rules": []},
+  "medium.txt": {"score": 25, "verdict": "suspicious", "rules": ["URGENCY", "CREDENTIALS"]},
+  "high-risk.txt": {"score": 70, "verdict": "likely_phishing", "rules": ["SENDER_LOOKALIKE", "LINK_IP", "URGENCY", "CREDENTIALS"]},
+  "html-mismatch.eml": {"score": 60, "verdict": "likely_phishing", "rules": ["REPLY_MISMATCH", "LINK_MISMATCH", "URGENCY", "CREDENTIALS"]},
+  "invoice-attachment.eml": {"score": 45, "verdict": "suspicious", "rules": ["PAYMENT", "ATTACH_RISK", "ATTACH_DISGUISE"]},
+  "encoded-headers.eml": {"score": 0, "verdict": "low_risk", "rules": []},
+  "training-quote.txt": {"score": 25, "verdict": "suspicious", "rules": ["URGENCY", "CREDENTIALS"], "note": "documented false positive: a training email that quotes phishing phrases"},
+  "attachment-hint.txt": {"score": 35, "verdict": "suspicious", "rules": ["ATTACH_RISK", "ATTACH_DISGUISE"]},
+  "plain-no-headers.txt": {"score": 20, "verdict": "low_risk", "rules": ["URGENCY", "PAYMENT"], "note": "documented limitation: wording alone stays below Suspicious"},
+  "verified.eml": {"score": 0, "verdict": "low_risk", "rules": [], "note": "verified_safe only with sender verification on (DKIM_TEST_KEYS_FILE=samples/dkim-test-keys.json); see test_authentication.py"},
+  "verified-tampered.eml": {"score": 0, "verdict": "low_risk", "rules": [], "note": "with verification on: SENDER_SPOOFED, 35, suspicious"},
+  "verified-unsigned.eml": {"score": 0, "verdict": "low_risk", "rules": [], "note": "with verification on: still low_risk (no signature)"},
+  "verified-unaligned.eml": {"score": 0, "verdict": "low_risk", "rules": [], "note": "with verification on: still low_risk (signed by another domain)"}
+}

@@ -1,0 +1,165 @@
+#!/bin/bash
+# First-boot bootstrap for a phishing-detector app instance (Amazon Linux 2023, x86_64).
+# Contains no secret values. Safe to re-run: every step checks or overwrites its own state.
+# Sanitized JSON progress lines go to /var/log/phishing-bootstrap.log, which the CloudWatch agent ships.
+set -euo pipefail
+umask 022
+
+BOOT_LOG=/var/log/phishing-bootstrap.log
+REGION="${region}"
+step() { printf '{"event":"bootstrap","step":"%s","status":"%s","node_id":"%s"}\n' "$1" "$2" "$${NODE_ID:-pending}" >>"$BOOT_LOG"; }
+retry() { # retry <attempts> <command...>: bounded exponential backoff
+  local attempts=$1 n=1; shift
+  until "$@"; do
+    [ "$n" -ge "$attempts" ] && return 1
+    sleep $((n * 5)); n=$((n + 1))
+  done
+}
+trap 'step "$${CURRENT_STEP:-unknown}" failed' ERR
+
+CURRENT_STEP=metadata
+TOKEN=$(curl -sS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+imds() { curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+INSTANCE_ID=$(imds instance-id)
+AZ=$(imds placement/availability-zone)
+# Opaque alias for demo responses. The alias-to-instance mapping is recorded only in the private bootstrap log.
+NODE_ID="node-$(printf '%s' "$INSTANCE_ID" | sha256sum | cut -c1-6)"
+printf '{"event":"bootstrap","step":"identity","status":"ok","node_id":"%s","instance_id":"%s","az":"%s","release":"%s"}\n' \
+  "$NODE_ID" "$INSTANCE_ID" "$AZ" "${release}" >>"$BOOT_LOG"
+
+CURRENT_STEP=packages
+step packages started
+retry 5 dnf install -y -q docker amazon-cloudwatch-agent
+# Optional: lets Docker fetch ECR credentials from the instance role on demand (nothing stored on disk).
+dnf install -y -q amazon-ecr-credential-helper || step ecr_credential_helper unavailable
+step packages ok
+
+CURRENT_STEP=cloudwatch_agent
+mkdir -p /opt/aws/amazon-cloudwatch-agent/etc
+cat >/opt/aws/amazon-cloudwatch-agent/etc/phishing.json <<'CWCONFIG'
+${cw_agent_config}
+CWCONFIG
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/phishing.json >/dev/null
+step cloudwatch_agent ok
+
+CURRENT_STEP=docker
+# ECR credentials come from the instance role on demand; no registry token is stored on disk.
+mkdir -p /root/.docker
+if command -v docker-credential-ecr-login >/dev/null; then
+  printf '{"credHelpers":{"%s":"ecr-login"}}\n' "${registry}" >/root/.docker/config.json
+fi
+systemctl enable --now docker
+step docker ok
+
+CURRENT_STEP=ca_bundle
+mkdir -p /etc/phishing
+retry 5 curl -fsS --max-time 20 -o /etc/phishing/rds-ca.pem \
+  "https://truststore.pki.rds.amazonaws.com/$REGION/$REGION-bundle.pem"
+chmod 0644 /etc/phishing/rds-ca.pem
+step ca_bundle ok
+
+CURRENT_STEP=config
+# Non-secret runtime settings. The password is a separate tmpfs file written at every service start.
+cat >/etc/phishing/app.env <<ENVFILE
+DB_HOST=${db_host}
+DB_PORT=5432
+DB_NAME=${db_name}
+DB_USER=phishing_app
+DB_PASSWORD_FILE=/run/secrets/db_password
+DB_SSLMODE=verify-full
+DB_SSLROOTCERT=/etc/phishing/rds-ca.pem
+NODE_ID=$NODE_ID
+RELEASE=${release}
+REPUTATION_MODE=off
+SENDER_AUTH=dns
+WEB_CONCURRENCY=2
+ENVFILE
+chmod 0644 /etc/phishing/app.env
+cat >/etc/phishing/node.env <<NODEENV
+INSTANCE_ID=$INSTANCE_ID
+IMAGE_REF=${image_ref}
+APP_SECRET_ARN=${app_secret_arn}
+AWS_REGION=$REGION
+NODEENV
+
+# Runs before every container start: refresh the secret into tmpfs and pull the pinned digest.
+cat >/usr/local/sbin/phishing-prestart <<'PRESTART'
+#!/bin/bash
+set -uo pipefail
+source /etc/phishing/node.env
+LOG=/var/log/phishing-bootstrap.log
+note() { printf '{"event":"service_prestart","step":"%s","status":"%s"}\n' "$1" "$2" >>"$LOG"; }
+install -d -m 0750 -o 10001 -g 10001 /run/phishing
+tmp=$(mktemp /run/phishing/.pw.XXXXXX)
+# Degrade, don't die: without the secret the app still serves scans (history shows as unavailable),
+# so a secret or database problem never makes the load balancer replace healthy nodes.
+if aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$APP_SECRET_ARN" \
+     --query SecretString --output text >"$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+  note secret ok
+else
+  : >"$tmp"; note secret unavailable
+fi
+chown 10001:10001 "$tmp"; chmod 0400 "$tmp"; mv -f "$tmp" /run/phishing/db_password
+REGISTRY=$(printf '%s' "$IMAGE_REF" | cut -d/ -f1)
+for i in 1 2 3; do
+  if ! command -v docker-credential-ecr-login >/dev/null; then
+    # Fallback: short-lived (12 h) registry token via the instance role.
+    aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null 2>&1
+  fi
+  docker pull -q "$IMAGE_REF" >/dev/null 2>&1 && { note image_pull ok; exit 0; }
+  sleep $((i * 5))
+done
+note image_pull failed
+exit 1
+PRESTART
+chmod 0700 /usr/local/sbin/phishing-prestart
+
+cat >/etc/systemd/system/phishing-app.service <<UNIT
+[Unit]
+Description=phishing-detector container (${release})
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/phishing/node.env
+ExecStartPre=/usr/local/sbin/phishing-prestart
+ExecStartPre=-/usr/bin/docker rm -f phishing-app
+# systemd is the only restart owner (the container has no Docker restart policy).
+ExecStart=/usr/bin/docker run --rm --name phishing-app \\
+  --publish ${app_port}:8000 \\
+  --env-file /etc/phishing/app.env \\
+  --volume /run/phishing/db_password:/run/secrets/db_password:ro \\
+  --volume /etc/phishing/rds-ca.pem:/etc/phishing/rds-ca.pem:ro \\
+  --read-only --tmpfs /tmp:size=16m \\
+  --cap-drop ALL --security-opt no-new-privileges \\
+  --memory 640m --pids-limit 256 \\
+  --log-driver awslogs \\
+  --log-opt awslogs-region=$REGION \\
+  --log-opt awslogs-group=${app_log_group} \\
+  --log-opt awslogs-stream=$INSTANCE_ID \\
+  --log-opt mode=non-blocking --log-opt max-buffer-size=4m \\
+  ${image_ref}
+ExecStop=/usr/bin/docker stop -t 25 phishing-app
+Restart=always
+RestartSec=10
+TimeoutStartSec=300
+TimeoutStopSec=40
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+CURRENT_STEP=service
+systemctl daemon-reload
+systemctl enable --now phishing-app.service
+step service started
+
+CURRENT_STEP=local_health
+for _ in $(seq 1 30); do
+  if curl -fsS --max-time 2 "http://127.0.0.1:${app_port}/health" >/dev/null; then step local_health ok; exit 0; fi
+  sleep 5
+done
+step local_health timeout

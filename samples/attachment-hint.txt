@@ -1,0 +1,5 @@
+From: Billing <billing@example.com>
+Subject: Your statement
+
+Your monthly statement is attached.
+Attachment: statement.pdf.exe

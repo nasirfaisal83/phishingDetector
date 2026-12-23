@@ -1,0 +1,4 @@
+From: Support <help@examp1e.org>
+Subject: Act now
+
+Please confirm your password at http://192.0.2.10/account

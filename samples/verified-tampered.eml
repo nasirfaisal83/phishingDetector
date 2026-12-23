@@ -1,0 +1,26 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=northwindbank.example; i=@northwindbank.example; q=dns/txt;
+ s=demo2026; t=1797764482; h=from : to : subject : date : message-id :
+ mime-version : content-type;
+ bh=42zD0afFiU0RDNoxaGkklAhR8KZL2sGse727GkE5cQw=;
+ b=cYLjD41A8RnCszH4O/zx5FOiEA/ISXPrIYCyw/JJoFIAOPKjMkB7/ielpDNgJYAYXMRNB
+ CaHKu5qI0VAtKlp4fgauWnU3uL6rSytARhD/KT4b8iE85gActu8EijU7yjOO6CU8Z7SBbj7
+ 5FEWBL6N17R9yj0p0TSFKQtJM6zn0tcnI/VH8UtoWwrz311YDyls1QcnSzefxatUi4mXdl2
+ 4ERd0H/r62UQMWNMbynu2Jyqo05a9vPFEtT+GUVBCDESJiGzZkmp1RyrSQXv4Gnw1OwpXso
+ gGht3Qzk5uTi0m2OcL2ZbrIWh5ts3QRb7VBjrmfAsXxQrAQNGeNg1qyc0DXw==
+From: Northwind Bank <alerts@northwindbank.example>
+To: Customer <customer@example.com>
+Subject: Your November statement is ready
+Date: Tue, 01 Dec 2026 09:00:00 +0000
+Message-ID: <statement-2026-11@northwindbank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+Your November statement is now available in online banking:
+https://www.northwindbank.example/statements
+
+Our new help pages are at https://help.northwindbank.example
+
+Northwind Bank (synthetic sample for testing)

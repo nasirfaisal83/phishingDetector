@@ -1,0 +1,14 @@
+# Optional overlay: mount samples/ read-only at /samples inside the app container, and load the
+# synthetic DKIM test keys so samples/verified.eml can show "Verified safe" (local demo only).
+#   docker compose -f compose.yaml -f compose.samples.yaml up -d
+#   docker compose exec -T app python -m app.cli /samples/high-risk.txt
+# On macOS, Docker Desktop needs access to this folder. If the project lives under ~/Desktop or
+# ~/Documents, allow it in System Settings > Privacy & Security > Files and Folders > Docker.
+# Without the mount, pipe a file instead:
+#   docker compose exec -T app python -m app.cli - --name high-risk.txt < samples/high-risk.txt
+services:
+  app:
+    environment:
+      DKIM_TEST_KEYS_FILE: /samples/dkim-test-keys.json
+    volumes:
+      - ./samples:/samples:ro

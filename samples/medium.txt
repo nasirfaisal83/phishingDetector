@@ -1,0 +1,4 @@
+From: IT Desk <it@example.org>
+Subject: Mailbox notice
+
+Your mailbox is almost full. Act now and confirm your password on the internal portal to keep receiving mail.

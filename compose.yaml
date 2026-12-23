@@ -1,0 +1,109 @@
+# Local stack: PostgreSQL -> one-shot migration -> app (UI + API on 127.0.0.1:8000).
+#   docker compose up --build -d
+# The database is reachable only on the Compose network, never published to the host.
+# Passwords below are LOCAL DEVELOPMENT PLACEHOLDERS for a throwaway container. Override them in an
+# uncommitted .env file if you like (see .env.example). AWS never uses these values.
+name: phishing-detector
+
+x-db-env: &db-env
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: phishing
+  DB_SSLMODE: disable # traffic stays on the private Compose network; AWS uses verify-full
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: phishing
+      POSTGRES_USER: phishing_admin
+      POSTGRES_PASSWORD_FILE: /run/local-secrets/db_admin_password
+    configs:
+      - source: db_admin_password
+        target: /run/local-secrets/db_admin_password
+        mode: 0444
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phishing_admin -d phishing"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+
+  migrate:
+    build: .
+    image: phishing-detector:local
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      <<: *db-env
+      ADMIN_DB_USER: phishing_admin
+      ADMIN_DB_PASSWORD_FILE: /run/local-secrets/db_admin_password
+      APP_DB_USER: phishing_app
+      APP_DB_PASSWORD_FILE: /run/local-secrets/db_app_password
+    configs:
+      - source: db_admin_password
+        target: /run/local-secrets/db_admin_password
+        mode: 0444
+      - source: db_app_password
+        target: /run/local-secrets/db_app_password
+        mode: 0444
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [backend]
+
+  app:
+    build: .
+    image: phishing-detector:local
+    environment:
+      <<: *db-env
+      DB_USER: phishing_app
+      DB_PASSWORD_FILE: /run/local-secrets/db_app_password
+      NODE_ID: local-1
+      RELEASE: local
+      REPUTATION_MODE: ${REPUTATION_MODE:-off}
+      # DKIM sender verification: one bounded DNS query per signature. 'off' keeps scans offline.
+      SENDER_AUTH: ${SENDER_AUTH:-dns}
+    configs:
+      - source: db_app_password
+        target: /run/local-secrets/db_app_password
+        mode: 0444
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [backend]
+
+  # Throwaway database for `make test-db` only (tmpfs, loopback port). Never used by the app.
+  testdb:
+    profiles: ["test"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: phishing_test
+      POSTGRES_USER: test_admin
+      POSTGRES_PASSWORD: test-only-not-secret
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_admin -d phishing_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+configs:
+  db_admin_password:
+    content: ${LOCAL_DB_ADMIN_PASSWORD:-local-admin-dev-only}
+  db_app_password:
+    content: ${LOCAL_DB_APP_PASSWORD:-local-app-dev-only}
+
+volumes:
+  pgdata:
+
+networks:
+  backend:

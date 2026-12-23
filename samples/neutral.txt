@@ -1,0 +1,11 @@
+From: Dana Levi <help@example.org>
+To: Team <team@example.org>
+Subject: Tomorrow's meeting
+
+Hi team,
+
+Tomorrow's planning meeting is moved to 10:30 in room 4.
+Please bring your notes from last week.
+
+Thanks,
+Dana

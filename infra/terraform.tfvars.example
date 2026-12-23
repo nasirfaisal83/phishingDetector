@@ -1,0 +1,49 @@
+# Copy to infra/terraform.tfvars (git-ignored) and fill in the REQUIRED values.
+# Never put credentials, passwords or API keys here: none of the variables need them.
+
+# ---- REQUIRED -------------------------------------------------------------------------------
+# The dedicated demo account. Find it with: aws sts get-caller-identity --query Account --output text
+expected_account_id = "123456789012"
+# Short unique suffix per rehearsal, so names never collide with resources still being deleted.
+demo_suffix = "r1"
+# Non-personal alias for the Owner tag.
+owner_alias = "candidate"
+# Your public IPv4 address as a /32. Find it with: curl -s https://checkip.amazonaws.com
+allowed_cidrs = ["203.0.113.10/32"]
+
+# ---- Deployment stage switch ------------------------------------------------------------------
+# Stage 1 (foundation): enable_app = false creates the VPC, subnets, security groups, IAM role, Multi-AZ RDS, ECR, empty secret.
+# Stage 2 (app tier):   enable_app = true also creates 2 NAT gateways (one per AZ), the ALB, launch template, ASG, monitoring.
+enable_app = false
+# Required when enable_app = true: printed by scripts/release.sh. Default "".
+# image_digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+# Release label shown in /health and logs. Default "unset".
+# release_tag = "20260101-1200"
+
+# ---- Optional (defaults shown) --------------------------------------------------------------
+# region                        = "us-east-1"
+# aws_profile                   = null          # e.g. "phishing-demo" (short-lived SSO profile)
+# environment                   = "demo"
+# availability_zones            = []            # e.g. ["us-east-1a", "us-east-1b"]
+# vpc_cidr                      = "10.20.0.0/16"
+# public_subnet_cidrs           = ["10.20.1.0/24", "10.20.2.0/24"]   # ALB + NAT gateways
+# app_subnet_cidrs              = ["10.20.21.0/24", "10.20.22.0/24"] # private EC2, outbound via same-AZ NAT
+# db_subnet_cidrs               = ["10.20.11.0/24", "10.20.12.0/24"]
+# certificate_arn               = ""            # existing validated ACM cert -> HTTPS 443 + redirect
+# instance_type                 = "t3.micro"    # x86_64, matches the linux/amd64 image
+# app_instance_count            = 2
+# asg_health_check_grace_period = 300           # tune from the measured bootstrap time
+# root_volume_gb                = 10
+# ami_id                        = ""            # pin an AMI; empty = latest AL2023 x86_64
+# detailed_monitoring           = false
+# db_instance_class             = "db.t4g.micro"
+# db_engine_version             = "17"
+# db_allocated_storage          = 20
+# db_multi_az                   = true          # standby in the 2nd AZ (~2x RDS cost); false = single instance
+# db_backup_retention_days      = 1
+# db_deletion_protection        = false
+# db_skip_final_snapshot        = true
+# log_retention_days            = 3
+# alarm_email                   = ""            # optional; recipient must confirm the SNS subscription
+# ecr_force_delete              = true
+# secret_recovery_window_days   = 0
